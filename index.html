@@ -542,8 +542,12 @@ function dRoad(){
 // Semi-transparent road overlay
 cx.fillStyle="rgba(180,160,130,.6)";
 cx.fillRect(40,0,370,CH);
+// Highlight current target lane (subtle)
+const lnB=[40,160,290],lnW=[120,130,120];
+cx.fillStyle="rgba(255,200,220,.14)";
+cx.fillRect(lnB[tgtLane],0,lnW[tgtLane],CH);
 // Lane dividers
-cx.strokeStyle="rgba(255,255,255,.2)";cx.lineWidth=2;cx.setLineDash([20,20]);
+cx.strokeStyle="rgba(255,255,255,.25)";cx.lineWidth=2;cx.setLineDash([20,20]);
 const off=-(sY*2)%40;
 cx.beginPath();cx.moveTo(160,off);cx.lineTo(160,CH);cx.stroke();
 cx.beginPath();cx.moveTo(290,off);cx.lineTo(290,CH);cx.stroke();
@@ -552,6 +556,15 @@ cx.setLineDash([]);
 cx.strokeStyle="rgba(0,0,0,.15)";cx.lineWidth=3;
 cx.beginPath();cx.moveTo(40,0);cx.lineTo(40,CH);cx.stroke();
 cx.beginPath();cx.moveTo(410,0);cx.lineTo(410,CH);cx.stroke();
+// Bottom lane tap indicators
+const tapY=CH-26;
+for(let i=0;i<3;i++){
+const ac=(i===tgtLane);
+cx.fillStyle=ac?"rgba(196,69,105,.85)":"rgba(255,255,255,.45)";
+cx.beginPath();cx.arc(LANES[i],tapY,ac?11:8,0,Math.PI*2);cx.fill();
+cx.strokeStyle="rgba(255,255,255,.85)";cx.lineWidth=2;
+cx.beginPath();cx.arc(LANES[i],tapY,ac?11:8,0,Math.PI*2);cx.stroke();
+}
 }
 
 function dPlayer(){
@@ -831,11 +844,11 @@ downSwN=0;
 }else if(Math.abs(dy)>Math.abs(dx)&&dy>30){
 countDown();
 }else if(Math.abs(dx)<15&&Math.abs(dy)<15&&dt<300){
-// Tap: left half -> left, right half -> right
+// Tap: jump directly to tapped lane (3 equal zones)
 const rect=cv.getBoundingClientRect();
 const rx=(ex-rect.left)/rect.width;
-if(rx<0.4&&tgtLane>0){tgtLane--;sfx("lane");}
-else if(rx>0.6&&tgtLane<2){tgtLane++;sfx("lane");}
+const newLane=rx<1/3?0:(rx<2/3?1:2);
+if(newLane!==tgtLane){tgtLane=newLane;sfx("lane");}
 downSwN=0;
 }}
 function countDown(){
